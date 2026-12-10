@@ -165,21 +165,20 @@ function ScrollWave() {
   const samplesRef = useRef<{ xs: number[]; ys: number[] }>({ xs: [], ys: [] });
   const [size, setSize] = useState({ width: 0, height: 0 });
 
-  // How much of the page has been explored. The tip stays inside the viewport and reaches the very end at the bottom.
-  // The page height is cached (no layout reads while scrolling).
+  // How much of the page has been explored: 0 at the very top (no line yet), 1 at the very bottom.
+  // The tip then sweeps down through the viewport as you scroll. The page height is cached (no layout reads while scrolling).
   const explored = useTransform(scrollY, (y) => {
     const pageHeight = pageHeightRef.current;
     if (typeof window === "undefined" || pageHeight <= 0) return 0;
-    const viewport = window.innerHeight;
-    const maxScroll = Math.max(pageHeight - viewport, 1);
-    const ratio = Math.min(Math.max(y / maxScroll, 0), 1);
-    return Math.min((y + viewport * (0.6 + 0.4 * ratio)) / pageHeight, 1);
+    const maxScroll = Math.max(pageHeight - window.innerHeight, 1);
+    return Math.min(Math.max(y / maxScroll, 0), 1);
   });
   const progress = useSpring(explored, { stiffness: 90, damping: 26, mass: 0.5 });
 
   // The glowing line is drawn once. Scrolling only reveals more of it with a cheap clip (no re-painting of the glow).
   const clip = useTransform(progress, (p) => `inset(0px 0px ${((1 - p) * 100).toFixed(3)}% 0px)`);
   const headY = useTransform(progress, (p) => p * pageHeightRef.current);
+  const headOpacity = useTransform(progress, (p) => (p < 0.004 ? 0 : 1));
   const headX = useTransform(headY, (y) => {
     const { xs, ys } = samplesRef.current;
     if (ys.length === 0) return 0;
@@ -245,7 +244,7 @@ function ScrollWave() {
           >
             <path ref={pathRef} d={d} className="scroll-wave-line" />
           </motion.svg>
-          {!reduceMotion && <motion.span className="scroll-wave-head" style={{ x: headX, y: headY }} />}
+          {!reduceMotion && <motion.span className="scroll-wave-head" style={{ x: headX, y: headY, opacity: headOpacity }} />}
         </>
       )}
     </div>
@@ -411,19 +410,24 @@ function PortfolioNav() {
   );
 }
 
+const photoSources = ["/profile.webp", "/profile.png"];
+
 function ProfilePhoto() {
-  const [imageUnavailable, setImageUnavailable] = useState(false);
+  // Try the light WebP first, fall back to the PNG, and only then show the placeholder.
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const imageSrc = photoSources[sourceIndex];
 
   return (
     <div className="portrait-frame">
-      {!imageUnavailable ? (
+      {imageSrc ? (
         <img
+          key={imageSrc}
           className="portrait-image"
-          src="/profile.webp"
+          src={imageSrc}
           decoding="async"
           alt={`Portrait of ${profileName}`}
           fetchPriority="high"
-          onError={() => setImageUnavailable(true)}
+          onError={() => setSourceIndex((index) => index + 1)}
         />
       ) : (
         <div className="portrait-fallback" aria-label={`${profileName} profile photo placeholder`}>
