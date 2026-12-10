@@ -134,6 +134,7 @@
 }
 
 .portfolio-page {
+  position: relative;
   overflow: clip;
   background: var(--background);
   color: var(--foreground);
@@ -520,7 +521,7 @@
 }
 
 .content-section-muted {
-  background: color-mix(in oklab, var(--surface-soft) 64%, var(--background));
+  background: color-mix(in oklab, var(--surface-soft) 55%, transparent);
 }
 
 .section-heading {
@@ -1252,7 +1253,7 @@ a.contact-detail:hover strong {
 
 .portfolio-footer {
   border-top: 1px solid var(--border);
-  background: color-mix(in oklab, var(--surface-soft) 54%, var(--background));
+  background: color-mix(in oklab, var(--surface-soft) 50%, transparent);
 }
 
 .footer-inner {
@@ -1621,5 +1622,68 @@ a.contact-detail:hover strong {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scroll wave: a vertical zig-zag line that draws itself as the page scrolls */
+.portfolio-page > main,
+.portfolio-page > footer {
+  position: relative;
+  z-index: 1;
+}
+
+.scroll-wave {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scroll-wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scroll-wave-track,
+.scroll-wave-line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-wave-track {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.scroll-wave-line {
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 55%, transparent));
+}
+
+.scroll-wave-dot {
+  position: absolute;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 20%, transparent), 0 0 20px var(--primary);
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 680px) {
+  .scroll-wave-line {
+    stroke-width: 2;
+  }
+
+  .scroll-wave-dot {
+    width: 0.75rem;
+    height: 0.75rem;
   }
 }
