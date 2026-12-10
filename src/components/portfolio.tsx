@@ -155,7 +155,7 @@ function Reveal({
     <motion.div
       className={className}
       initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      {...(reduceMotion ? {} : { whileInView: { opacity: 1, y: 0 } })}
       viewport={{ once: true, amount: 0.16 }}
       transition={{ duration: 0.64, delay, ease: [0.22, 0.68, 0, 1] }}
     >
@@ -174,7 +174,7 @@ function useTypingRole() {
     let roleIndex = 0;
     let currentText = "";
     let deleting = false;
-    let timer: ReturnType<typeof window.setTimeout>;
+    let timer = 0;
 
     const typeNext = () => {
       const currentRole = roles[roleIndex] ?? roles[0] ?? "Full Stack Developer";
@@ -215,13 +215,13 @@ function PortfolioNav() {
     const storedTheme = window.localStorage.getItem("portfolio-theme");
     const nextTheme = storedTheme === "light" ? "light" : "dark";
     setTheme(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.dataset["theme"] = nextTheme;
   }, []);
 
   const setLightTheme = (checked: boolean) => {
     const nextTheme = checked ? "light" : "dark";
     setTheme(nextTheme);
-    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.dataset["theme"] = nextTheme;
     window.localStorage.setItem("portfolio-theme", nextTheme);
   };
 
