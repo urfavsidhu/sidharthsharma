@@ -276,41 +276,41 @@
 
 .portrait-frame {
   position: relative;
-  display: grid;
-  width: 20rem;
-  aspect-ratio: 1;
-  place-items: center;
-  overflow: hidden;
-  border: 5px solid transparent;
-  border-radius: 50%;
-  background: linear-gradient(var(--surface-soft), var(--surface-soft)) padding-box, linear-gradient(145deg, var(--primary), var(--primary-glow), color-mix(in oklab, var(--primary) 24%, var(--surface-soft))) border-box;
-  box-shadow: var(--shadow-accent);
+  display: flex;
+  width: 100%;
+  max-width: 32rem;
+  align-items: flex-end;
+  justify-content: center;
   animation: portrait-float 6s ease-in-out infinite;
 }
 
 .portrait-frame::before {
   position: absolute;
   z-index: 0;
-  inset: 0.35rem;
-  border: 1px solid color-mix(in oklab, var(--primary) 44%, transparent);
-  border-radius: 50%;
+  inset: 12% -4% 0;
+  border-radius: 46% 46% 1.5rem 1.5rem;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 30%, transparent), transparent 78%);
   content: "";
   pointer-events: none;
 }
 
-.portrait-image,
-.portrait-fallback {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-}
-
 .portrait-image {
-  object-fit: cover;
-  object-position: 50% 8%;
+  position: relative;
+  z-index: 1;
+  width: auto;
+  max-width: 100%;
+  height: min(40rem, calc(100svh - 7rem));
+  object-fit: contain;
+  object-position: bottom center;
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
 }
 
+
 .portrait-fallback {
+  width: 16rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -334,20 +334,6 @@
   letter-spacing: 0.16em;
 }
 
-.portrait-status {
-  position: absolute;
-  right: 2.1rem;
-  bottom: 2.1rem;
-  display: grid;
-  width: 1.2rem;
-  height: 1.2rem;
-  place-items: center;
-  border: 3px solid var(--background);
-  border-radius: 50%;
-  background: var(--primary);
-}
-
-.portrait-status span,
 .status-mark {
   width: 0.4rem;
   height: 0.4rem;
@@ -1367,8 +1353,8 @@ a.contact-detail:hover strong {
     gap: 2.3rem;
   }
 
-  .portrait-frame {
-    width: 17.5rem;
+  .portrait-image {
+    height: min(30rem, calc(100svh - 8rem));
   }
 
   .hero-copy-column h1 {
@@ -1400,7 +1386,7 @@ a.contact-detail:hover strong {
   }
 
   .hero-grid {
-    grid-template-columns: clamp(7.5rem, 32vw, 10rem) minmax(0, 1fr);
+    grid-template-columns: clamp(9rem, 45vw, 15rem) minmax(0, 1fr);
     grid-template-areas:
       "photo identity"
       "details details";
@@ -1430,15 +1416,11 @@ a.contact-detail:hover strong {
 
   .portrait-frame {
     width: 100%;
-    border-width: 3px;
   }
 
-  .portrait-status {
-    right: 0.35rem;
-    bottom: 0.35rem;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-width: 2px;
+  .portrait-image {
+    width: 100%;
+    height: auto;
   }
 
   .portrait-caption {
@@ -1458,7 +1440,7 @@ a.contact-detail:hover strong {
   .hero-copy-column h1,
   .hero-identity h1 {
     margin-top: 0.1rem;
-    font-size: clamp(1.7rem, 8.4vw, 2.6rem);
+    font-size: clamp(1.5rem, 7.2vw, 2.4rem);
     line-height: 1.08;
   }
 
