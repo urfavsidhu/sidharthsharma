@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Portfolio structure
+- Keep the portfolio as one TanStack page composed from reusable feature components, with presentation tokens centralized in `src/styles.css`, so its anchored single-page experience stays consistent and maintainable.

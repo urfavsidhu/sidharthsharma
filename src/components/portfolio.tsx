@@ -1,0 +1,657 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  Check,
+  Code2,
+  Cloud,
+  Database,
+  FileCheck2,
+  GitBranch,
+  Github,
+  GraduationCap,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  Menu,
+  Moon,
+  Network,
+  Palette,
+  PanelsTopLeft,
+  Server,
+  Sun,
+  Terminal,
+  Youtube,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+
+const profileName = "Sidharth Sharma";
+const location = "Uttar Pradesh, India";
+const roles = ["Full Stack Developer", "MERN Stack Learner", "Content Creator"];
+
+const navigation = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Skills", href: "#skills" },
+  { label: "Projects", href: "#projects" },
+  { label: "Contact", href: "#contact" },
+];
+
+const socialLinks: { label: string; href: string; Icon: LucideIcon }[] = [
+  { label: "GitHub", href: "https://github.com/username", Icon: Github },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/username", Icon: Linkedin },
+  { label: "YouTube", href: "https://www.youtube.com/@ExploitMetrix", Icon: Youtube },
+  { label: "Instagram", href: "https://www.instagram.com/username", Icon: Instagram },
+  { label: "Email", href: "mailto:hello@example.com", Icon: Mail },
+];
+
+const skillGroups: { title: string; skills: { name: string; Icon: LucideIcon }[] }[] = [
+  {
+    title: "Frontend",
+    skills: [
+      { name: "HTML", Icon: Code2 },
+      { name: "CSS", Icon: Palette },
+      { name: "JavaScript", Icon: Code2 },
+      { name: "React", Icon: PanelsTopLeft },
+      { name: "Tailwind CSS", Icon: Palette },
+    ],
+  },
+  {
+    title: "Backend & Database",
+    skills: [
+      { name: "Node.js", Icon: Server },
+      { name: "Express", Icon: Network },
+      { name: "MongoDB", Icon: Database },
+      { name: "Supabase", Icon: Database },
+    ],
+  },
+  {
+    title: "Tools",
+    skills: [
+      { name: "Git", Icon: GitBranch },
+      { name: "GitHub", Icon: Github },
+      { name: "VS Code", Icon: Terminal },
+      { name: "Vercel", Icon: Cloud },
+      { name: "Figma basics", Icon: Palette },
+    ],
+  },
+];
+
+type ProjectVisual = "habits" | "zoo" | "services" | "certificate";
+
+type Project = {
+  name: string;
+  description: string;
+  technologies: string[];
+  liveUrl: string;
+  githubUrl: string;
+  visual: ProjectVisual;
+  Icon: LucideIcon;
+};
+
+const projects: Project[] = [
+  {
+    name: "DailyHabits",
+    description: "A focused habit tracker for building daily routines, keeping streaks, and seeing progress add up.",
+    technologies: ["React", "TanStack Start", "Supabase"],
+    liveUrl: "https://example.com/dailyhabits",
+    githubUrl: "https://github.com/username/dailyhabits",
+    visual: "habits",
+    Icon: Check,
+  },
+  {
+    name: "Smart Zoo Navigator",
+    description: "A visitor guide to Kanpur Zoological Park, pairing animal information with a simple park map.",
+    technologies: ["React", "Supabase"],
+    liveUrl: "https://example.com/smart-zoo-navigator",
+    githubUrl: "https://github.com/username/smart-zoo-navigator",
+    visual: "zoo",
+    Icon: MapPin,
+  },
+  {
+    name: "SahyogSeva",
+    description: "A cooperative gig-services platform concept developed for the Smart India Hackathon.",
+    technologies: ["MongoDB", "Express", "React", "Node.js"],
+    liveUrl: "https://example.com/sahyogseva",
+    githubUrl: "https://github.com/username/sahyogseva",
+    visual: "services",
+    Icon: BriefcaseBusiness,
+  },
+  {
+    name: "Authenticity Validator",
+    description: "A certificate verification concept that helps check academic credentials and flag suspicious records.",
+    technologies: ["React", "Node.js"],
+    liveUrl: "https://example.com/authenticity-validator",
+    githubUrl: "https://github.com/username/authenticity-validator",
+    visual: "certificate",
+    Icon: FileCheck2,
+  },
+];
+
+function Reveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.16 }}
+      transition={{ duration: 0.64, delay, ease: [0.22, 0.68, 0, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function useTypingRole() {
+  const reduceMotion = useReducedMotion();
+  const [text, setText] = useState(roles[0] ?? "Full Stack Developer");
+
+  useEffect(() => {
+    if (reduceMotion) return;
+
+    let roleIndex = 0;
+    let currentText = "";
+    let deleting = false;
+    let timer: ReturnType<typeof window.setTimeout>;
+
+    const typeNext = () => {
+      const currentRole = roles[roleIndex] ?? roles[0] ?? "Full Stack Developer";
+      currentText = deleting
+        ? currentRole.slice(0, Math.max(currentText.length - 1, 0))
+        : currentRole.slice(0, currentText.length + 1);
+      setText(currentText);
+
+      if (!deleting && currentText === currentRole) {
+        deleting = true;
+        timer = window.setTimeout(typeNext, 1500);
+        return;
+      }
+
+      if (deleting && currentText.length === 0) {
+        deleting = false;
+        roleIndex = (roleIndex + 1) % roles.length;
+        timer = window.setTimeout(typeNext, 280);
+        return;
+      }
+
+      timer = window.setTimeout(typeNext, deleting ? 38 : 72);
+    };
+
+    setText("");
+    timer = window.setTimeout(typeNext, 180);
+    return () => window.clearTimeout(timer);
+  }, [reduceMotion]);
+
+  return reduceMotion ? (roles[0] ?? "Full Stack Developer") : text;
+}
+
+function PortfolioNav() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  useEffect(() => {
+    const storedTheme = window.localStorage.getItem("portfolio-theme");
+    const nextTheme = storedTheme === "light" ? "light" : "dark";
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+  }, []);
+
+  const setLightTheme = (checked: boolean) => {
+    const nextTheme = checked ? "light" : "dark";
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    window.localStorage.setItem("portfolio-theme", nextTheme);
+  };
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header className="portfolio-header">
+      <div className="portfolio-shell header-inner">
+        <a className="brand-lockup" href="#home" aria-label={`${profileName}, home`} onClick={closeMenu}>
+          <span className="brand-monogram" aria-hidden="true">SS</span>
+          <span className="brand-name">Sidharth<span>.dev</span></span>
+        </a>
+
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {navigation.map((item) => (
+            <Button asChild key={item.href} variant="ghost" className="nav-link">
+              <a href={item.href}>{item.label}</a>
+            </Button>
+          ))}
+        </nav>
+
+        <div className="header-actions">
+          <div className="theme-control">
+            <Moon className="theme-icon" aria-hidden="true" />
+            <Switch
+              checked={theme === "light"}
+              onCheckedChange={setLightTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            />
+            <Sun className="theme-icon" aria-hidden="true" />
+          </div>
+          <Button asChild variant="outline" className="header-cta">
+            <a href="#contact">Let’s talk <ArrowUpRight aria-hidden="true" /></a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="mobile-menu-button"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </Button>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            className="mobile-nav"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="portfolio-shell mobile-nav-inner">
+              {navigation.map((item) => (
+                <Button asChild key={item.href} variant="ghost" className="mobile-nav-link">
+                  <a href={item.href} onClick={closeMenu}>{item.label}<ArrowRight aria-hidden="true" /></a>
+                </Button>
+              ))}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+function ProfilePhoto() {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+
+  return (
+    <div className="portrait-frame">
+      {!imageUnavailable ? (
+        <img
+          className="portrait-image"
+          src="/profile.jpg"
+          alt={`Portrait of ${profileName}`}
+          fetchPriority="high"
+          onError={() => setImageUnavailable(true)}
+        />
+      ) : (
+        <div className="portrait-fallback" aria-label={`${profileName} profile photo placeholder`}>
+          <span>SS</span>
+          <small>PHOTO</small>
+        </div>
+      )}
+      <span className="portrait-status" aria-hidden="true"><span /></span>
+    </div>
+  );
+}
+
+function SocialLinks({ className = "" }: { className?: string }) {
+  return (
+    <div className={`social-links ${className}`}>
+      {socialLinks.map(({ label, href, Icon }) => (
+        <Button asChild key={label} variant="ghost" size="icon" className="social-button">
+          <a href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}>
+            <Icon aria-hidden="true" />
+          </a>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function Hero() {
+  const role = useTypingRole();
+
+  return (
+    <section className="hero-section scroll-section" id="home">
+      <div className="portfolio-shell hero-shell">
+        <div className="hero-grid">
+          <Reveal className="hero-photo-column">
+            <ProfilePhoto />
+            <div className="portrait-caption"><span>Based in</span><strong>{location}</strong></div>
+          </Reveal>
+
+          <Reveal className="hero-copy-column" delay={0.08}>
+            <p className="hero-kicker"><span className="status-mark" aria-hidden="true" /> OPEN TO OPPORTUNITIES</p>
+            <p className="hero-greeting">Hi, I’m</p>
+            <h1>{profileName}<span className="accent-dot">.</span></h1>
+            <p className="hero-role"><span>{role}</span><span className="typing-caret" aria-hidden="true" /></p>
+            <p className="hero-description">BCA student building real-world web apps and learning the MERN stack.</p>
+            <div className="hero-actions">
+              <Button asChild className="portfolio-button portfolio-button-primary">
+                <a href="#projects">View Projects <ArrowRight aria-hidden="true" /></a>
+              </Button>
+              <Button asChild variant="outline" className="portfolio-button portfolio-button-secondary">
+                <a href="/resume.pdf" download>Download Resume <ArrowDown aria-hidden="true" /></a>
+              </Button>
+            </div>
+            <SocialLinks className="hero-socials" />
+          </Reveal>
+        </div>
+
+        <Button asChild variant="ghost" size="icon" className="scroll-cue">
+          <a href="#about" aria-label="Scroll to About Me"><ArrowDown aria-hidden="true" /></a>
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function SectionHeading({
+  index,
+  eyebrow,
+  title,
+  description,
+}: {
+  index: string;
+  eyebrow: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="section-heading">
+      <p className="section-eyebrow"><span>{index}</span>{eyebrow}</p>
+      <h2>{title}<span className="accent-dot">.</span></h2>
+      {description && <p className="section-intro">{description}</p>}
+      <span className="heading-rule" aria-hidden="true" />
+    </div>
+  );
+}
+
+function About() {
+  const facts = [
+    { label: "Education", value: "BCA", Icon: GraduationCap },
+    { label: "Location", value: location, Icon: MapPin },
+    { label: "Focus", value: "Full Stack Web Development", Icon: Code2 },
+    { label: "Open to", value: "Internships / Freelance", Icon: BriefcaseBusiness },
+  ];
+  const stats = [
+    { value: "4+", label: "Projects" },
+    { value: "01", label: "YouTube channel" },
+    { value: "MERN", label: "Learning" },
+  ];
+
+  return (
+    <section className="content-section scroll-section" id="about">
+      <div className="portfolio-shell">
+        <Reveal><SectionHeading index="01" eyebrow="A little about me" title="About Me" /></Reveal>
+        <div className="about-grid">
+          <Reveal className="about-copy">
+            <p>
+              I’m a second-year BCA student who loves turning ideas into useful web experiences. I build with React and Supabase, explore the MERN stack, and share tech content through my YouTube channel, <strong>Exploit Metrix</strong>.
+            </p>
+            <p className="about-note"><span className="about-note-mark" aria-hidden="true">↗</span> Curious by nature. Building one project at a time.</p>
+            <div className="stats-row">
+              {stats.map((stat) => (
+                <div className="stat-item" key={stat.label}>
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal className="facts-panel" delay={0.08}>
+            <div className="facts-heading"><span>QUICK FACTS</span><ArrowUpRight aria-hidden="true" /></div>
+            <dl>
+              {facts.map(({ label, value, Icon }) => (
+                <div className="fact-row" key={label}>
+                  <dt><Icon aria-hidden="true" />{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  return (
+    <section className="content-section content-section-muted scroll-section" id="skills">
+      <div className="portfolio-shell">
+        <Reveal>
+          <SectionHeading
+            index="02"
+            eyebrow="The things I work with"
+            title="Skills & Tools"
+            description="A growing toolkit for designing, building, and shipping useful products."
+          />
+        </Reveal>
+        <div className="skills-grid">
+          {skillGroups.map((group, groupIndex) => (
+            <Reveal className="skill-group" delay={groupIndex * 0.06} key={group.title}>
+              <div className="skill-group-heading"><span className="skill-group-index">0{groupIndex + 1}</span><h3>{group.title}</h3></div>
+              <div className="skill-list">
+                {group.skills.map(({ name, Icon }) => (
+                  <div className="skill-tile" key={name}>
+                    <Icon aria-hidden="true" />
+                    <span>{name}</span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectArtwork({ project }: { project: Project }) {
+  const Icon = project.Icon;
+
+  return (
+    <div className={`project-art project-art--${project.visual}`} aria-hidden="true">
+      <div className="project-art-window">
+        <div className="project-art-topline">
+          <span className="project-art-mark"><Icon /></span>
+          <span>{project.name}</span>
+          <span className="project-art-menu">•••</span>
+        </div>
+        {project.visual === "habits" && (
+          <div className="habit-preview">
+            <div className="preview-copy"><span>WEEKLY CONSISTENCY</span><strong>5 day streak</strong></div>
+            <div className="habit-bars"><i /><i /><i /><i /><i /><i /><i /></div>
+          </div>
+        )}
+        {project.visual === "zoo" && (
+          <div className="zoo-preview">
+            <div className="zoo-map"><span /><span /><span /><span className="zoo-route" /></div>
+            <div className="zoo-legend"><strong>Explore the park</strong><span>Animals · habitats · routes</span></div>
+          </div>
+        )}
+        {project.visual === "services" && (
+          <div className="services-preview">
+            <div className="service-row"><span className="service-avatar">UX</span><span><strong>UI designer</strong><small>Remote · 3 days</small></span><b>Open</b></div>
+            <div className="service-row"><span className="service-avatar">WD</span><span><strong>Web developer</strong><small>Flexible · 1 week</small></span><b>Open</b></div>
+          </div>
+        )}
+        {project.visual === "certificate" && (
+          <div className="certificate-preview">
+            <div className="certificate-lines"><span /><span /><span /></div>
+            <div className="certificate-stamp"><Check aria-hidden="true" /><span>VERIFIED</span></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  return (
+    <Reveal className="project-card-wrap" delay={(index % 3) * 0.06}>
+      <article className="project-card">
+        <ProjectArtwork project={project} />
+        <div className="project-content">
+          <div className="project-title-row"><h3>{project.name}</h3><span className="project-number">0{index + 1}</span></div>
+          <p>{project.description}</p>
+          <div className="tech-tags">
+            {project.technologies.map((technology) => <span className="tech-tag" key={technology}>{technology}</span>)}
+          </div>
+          <div className="project-actions">
+            <Button asChild className="project-link project-link-primary">
+              <a href={project.liveUrl} target="_blank" rel="noreferrer">Live Demo <ArrowUpRight aria-hidden="true" /></a>
+            </Button>
+            <Button asChild variant="outline" className="project-link">
+              <a href={project.githubUrl} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
+            </Button>
+          </div>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+function Projects() {
+  return (
+    <section className="content-section scroll-section" id="projects">
+      <div className="portfolio-shell">
+        <Reveal>
+          <SectionHeading
+            index="03"
+            eyebrow="A few things I’ve built"
+            title="Selected Projects"
+            description="Projects shaped by curiosity, useful problems, and plenty of learning along the way."
+          />
+        </Reveal>
+        <div className="projects-grid">
+          {projects.map((project, index) => <ProjectCard key={project.name} project={project} index={index} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const submittedForm = event.currentTarget;
+    const formData = new FormData(submittedForm);
+    const senderName = formData.get("name");
+    const greeting = typeof senderName === "string" && senderName.trim() ? `, ${senderName.trim()}` : "";
+    toast.success(`Thanks for reaching out${greeting}!`, {
+      description: "This preview form isn’t connected to email yet.",
+    });
+    submittedForm.reset();
+  };
+
+  return (
+    <section className="content-section contact-section scroll-section" id="contact">
+      <div className="portfolio-shell">
+        <Reveal>
+          <SectionHeading
+            index="04"
+            eyebrow="Let’s make something useful"
+            title="Get In Touch"
+            description="Have a project or opportunity? Let’s talk."
+          />
+        </Reveal>
+        <div className="contact-grid">
+          <Reveal className="contact-copy">
+            <p className="contact-lead">I’m open to internships, freelance opportunities, and thoughtful collaborations.</p>
+            <a className="contact-detail" href="mailto:hello@example.com">
+              <span className="contact-detail-icon"><Mail aria-hidden="true" /></span>
+              <span><small>EMAIL</small><strong>hello@example.com</strong></span>
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+            <div className="contact-detail">
+              <span className="contact-detail-icon"><MapPin aria-hidden="true" /></span>
+              <span><small>LOCATION</small><strong>{location}</strong></span>
+            </div>
+            <SocialLinks className="contact-socials" />
+          </Reveal>
+
+          <Reveal className="contact-form-panel" delay={0.08}>
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <div className="form-fields-row">
+                <label className="form-field">
+                  <span>Name</span>
+                  <Input name="name" autoComplete="name" placeholder="Your name" required minLength={2} />
+                </label>
+                <label className="form-field">
+                  <span>Email</span>
+                  <Input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+                </label>
+              </div>
+              <label className="form-field">
+                <span>Message</span>
+                <Textarea name="message" placeholder="Tell me a little about it…" required minLength={10} rows={5} />
+              </label>
+              <div className="form-submit-row">
+                <span id="contact-form-note">Your message stays in this preview.</span>
+                <Button type="submit" className="portfolio-button portfolio-button-primary">
+                  Send Message <ArrowRight aria-hidden="true" />
+                </Button>
+              </div>
+            </form>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="portfolio-footer">
+      <div className="portfolio-shell footer-inner">
+        <p>© 2026 {profileName}. Built with React &amp; Tailwind.</p>
+        <SocialLinks className="footer-socials" />
+        <Button asChild variant="ghost" className="back-to-top">
+          <a href="#home">Back to top <ArrowUp aria-hidden="true" /></a>
+        </Button>
+      </div>
+    </footer>
+  );
+}
+
+export function PortfolioPage() {
+  return (
+    <div className="portfolio-page">
+      <PortfolioNav />
+      <main>
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
