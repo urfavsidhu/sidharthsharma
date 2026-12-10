@@ -392,7 +392,6 @@ function Hero() {
 
             <Reveal className="hero-details" delay={0.14}>
               <p className="hero-description">BCA student building real-world web apps and learning the MERN stack.</p>
-              <SocialLinks className="hero-socials" />
             </Reveal>
           </div>
         </div>
@@ -410,14 +409,16 @@ function SectionHeading({
   eyebrow,
   title,
   description,
+  inline = false,
 }: {
   index: string;
   eyebrow: string;
   title: string;
   description?: string;
+  inline?: boolean;
 }) {
   return (
-    <div className="section-heading">
+    <div className={inline ? "section-heading section-heading--inline" : "section-heading"}>
       <p className="section-eyebrow"><span>{index}</span>{eyebrow}</p>
       <h2>{title}<span className="accent-dot">.</span></h2>
       {description && <p className="section-intro">{description}</p>}
@@ -442,9 +443,9 @@ function About() {
   return (
     <section className="content-section scroll-section" id="about">
       <div className="portfolio-shell">
-        <Reveal><SectionHeading index="01" eyebrow="A little about me" title="About Me" /></Reveal>
         <div className="about-grid">
           <Reveal className="about-copy">
+            <SectionHeading inline index="01" eyebrow="A little about me" title="About Me" />
             <p>
               I’m a second-year BCA student who loves turning ideas into useful web experiences. I build with React and Supabase, explore the MERN stack, and share tech content through my YouTube channel, <strong>Exploit Metrix</strong>.
             </p>
@@ -597,16 +598,15 @@ function Contact() {
   return (
     <section className="content-section contact-section scroll-section" id="contact">
       <div className="portfolio-shell">
-        <Reveal>
-          <SectionHeading
-            index="04"
-            eyebrow="Let’s make something useful"
-            title="Get In Touch"
-            description="Have a project or opportunity? Let’s talk."
-          />
-        </Reveal>
         <div className="contact-grid">
           <Reveal className="contact-copy">
+            <SectionHeading
+              inline
+              index="04"
+              eyebrow="Let’s make something useful"
+              title="Get In Touch"
+              description="Have a project or opportunity? Let’s talk."
+            />
             <p className="contact-lead">I’m open to internships, freelance opportunities, and thoughtful collaborations.</p>
             <a className="contact-detail" href="mailto:bcasidharth@gmail.com">
               <span className="contact-detail-icon"><Mail aria-hidden="true" /></span>
@@ -622,7 +622,6 @@ function Contact() {
               <span className="contact-detail-icon"><MapPin aria-hidden="true" /></span>
               <span><small>LOCATION</small><strong>{location}</strong></span>
             </div>
-            <SocialLinks className="contact-socials" />
           </Reveal>
         </div>
       </div>
