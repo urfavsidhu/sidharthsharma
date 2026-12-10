@@ -141,17 +141,19 @@ const projects: Project[] = [
 ];
 
 const WAVE_HEIGHT = 1000;
-const WAVE_SEGMENTS = 10;
-const WAVE_LEFT = 8;
-const WAVE_RIGHT = 92;
+const WAVE_SEGMENTS = 12;
+const WAVE_LEFT = 7;
+const WAVE_RIGHT = 93;
 
-// One continuous zig-zag: straight diagonals, alternating right -> left -> right.
+// One continuous smooth wave from the top of the page to the bottom (right -> left -> right ...).
 const wavePath = (() => {
   const step = WAVE_HEIGHT / WAVE_SEGMENTS;
   let d = `M ${WAVE_RIGHT} 0`;
   for (let i = 0; i < WAVE_SEGMENTS; i += 1) {
+    const fromX = i % 2 === 0 ? WAVE_RIGHT : WAVE_LEFT;
     const toX = i % 2 === 0 ? WAVE_LEFT : WAVE_RIGHT;
-    d += ` L ${toX} ${(i + 1) * step}`;
+    const y = i * step;
+    d += ` C ${fromX} ${y + step / 2}, ${toX} ${y + step / 2}, ${toX} ${y + step}`;
   }
   return d;
 })();
@@ -175,6 +177,12 @@ function ScrollWave() {
   return (
     <div className="scroll-wave" aria-hidden="true">
       <svg viewBox={`0 0 100 ${WAVE_HEIGHT}`} preserveAspectRatio="none" focusable="false">
+        {/* Wide soft body of the "road" and the bright core share the same path and the same growth. */}
+        <motion.path
+          d={wavePath}
+          className="scroll-wave-road"
+          style={{ pathLength: reduceMotion ? fullLine : progress, opacity: reduceMotion ? 0.35 : 1 }}
+        />
         <motion.path
           d={wavePath}
           className="scroll-wave-line"
