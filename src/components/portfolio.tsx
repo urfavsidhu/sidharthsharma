@@ -312,7 +312,6 @@ function ProfilePhoto() {
           <small>PHOTO</small>
         </div>
       )}
-      <span className="portrait-status" aria-hidden="true"><span /></span>
     </div>
   );
 }
