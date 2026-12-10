@@ -1,13 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from "framer-motion";
+import { useEffect, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -167,53 +159,25 @@ const wavePath = (() => {
 
 function ScrollWave() {
   const reduceMotion = useReducedMotion();
-  const measureRef = useRef<SVGPathElement>(null);
-  const dims = useRef({ doc: 1, viewport: 1 });
-  const { scrollY } = useScroll();
-  const progress = useMotionValue(0);
-  const dotX = useMotionValue(WAVE_RIGHT);
-  const dotY = useMotionValue(0);
-  const dotLeft = useMotionTemplate`${dotX}%`;
-  const dotTop = useMotionTemplate`${dotY}%`;
-
-  const update = useCallback(() => {
-    const { doc, viewport } = dims.current;
-    const ratio = Math.min(1, Math.max(0, (scrollY.get() + viewport * 0.55) / doc));
-    progress.set(ratio);
-    const path = measureRef.current;
-    if (path) {
-      const point = path.getPointAtLength(path.getTotalLength() * ratio);
-      dotX.set(point.x);
-      dotY.set((point.y / WAVE_HEIGHT) * 100);
-    }
-  }, [scrollY, progress, dotX, dotY]);
-
-  useEffect(() => {
-    const measure = () => {
-      dims.current = { doc: Math.max(document.documentElement.scrollHeight, 1), viewport: window.innerHeight };
-      update();
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    window.addEventListener("resize", measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [update]);
-
-  useMotionValueEvent(scrollY, "change", update);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.5 });
+  const fullLine = useMotionValue(1);
 
   return (
     <div className="scroll-wave" aria-hidden="true">
       <svg viewBox={`0 0 100 ${WAVE_HEIGHT}`} preserveAspectRatio="none" focusable="false">
-        <path ref={measureRef} d={wavePath} className="scroll-wave-track" />
-        {!reduceMotion && <motion.path d={wavePath} className="scroll-wave-line" style={{ pathLength: progress }} />}
+        <motion.path
+          d={wavePath}
+          className="scroll-wave-line"
+          style={{ pathLength: reduceMotion ? fullLine : progress, opacity: reduceMotion ? 0.35 : 1 }}
+        />
       </svg>
-      {!reduceMotion && <motion.span className="scroll-wave-dot" style={{ left: dotLeft, top: dotTop }} />}
     </div>
   );
+}
+
+function AmbientDots() {
+  return <div className="ambient-dots" aria-hidden="true" />;
 }
 
 function Reveal({
@@ -683,6 +647,7 @@ function Footer() {
 export function PortfolioPage() {
   return (
     <div className="portfolio-page">
+      <AmbientDots />
       <ScrollWave />
       <PortfolioNav />
       <main>
