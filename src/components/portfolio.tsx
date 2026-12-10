@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowDown,
@@ -140,30 +140,32 @@ const projects: Project[] = [
   },
 ];
 
-const WAVE_HEIGHT = 1000;
-const WAVE_SEGMENTS = 12;
-const WAVE_LEFT = 7;
-const WAVE_RIGHT = 93;
-
-// One continuous smooth wave from the top of the page to the bottom (right -> left -> right ...).
-const wavePath = (() => {
-  const step = WAVE_HEIGHT / WAVE_SEGMENTS;
-  let d = `M ${WAVE_RIGHT} 0`;
-  for (let i = 0; i < WAVE_SEGMENTS; i += 1) {
-    const fromX = i % 2 === 0 ? WAVE_RIGHT : WAVE_LEFT;
-    const toX = i % 2 === 0 ? WAVE_LEFT : WAVE_RIGHT;
+// One single glowing wave, drawn in real pixels for the full page height (no stretching).
+function buildWavePath(width: number, height: number) {
+  const segments = Math.max(4, Math.round(height / 650));
+  const left = Math.max(width * 0.05, 24);
+  const right = width - left;
+  const step = height / segments;
+  let d = `M ${right} 0`;
+  for (let i = 0; i < segments; i += 1) {
+    const fromX = i % 2 === 0 ? right : left;
+    const toX = i % 2 === 0 ? left : right;
     const y = i * step;
     d += ` C ${fromX} ${y + step / 2}, ${toX} ${y + step / 2}, ${toX} ${y + step}`;
   }
   return d;
-})();
+}
 
 function ScrollWave() {
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const totalLength = useMotionValue(0);
 
-  // The tip of the line stays a little ahead of the viewport and reaches the very bottom at the end of the page.
-  const tip = useTransform(scrollY, (y) => {
+  // How much of the page has been explored: the tip stays inside the viewport and reaches the very end at the bottom.
+  const explored = useTransform(scrollY, (y) => {
     if (typeof window === "undefined") return 0;
     const pageHeight = document.documentElement.scrollHeight;
     const viewport = window.innerHeight;
@@ -171,24 +173,38 @@ function ScrollWave() {
     const ratio = Math.min(Math.max(y / maxScroll, 0), 1);
     return Math.min((y + viewport * (0.6 + 0.4 * ratio)) / pageHeight, 1);
   });
-  const progress = useSpring(tip, { stiffness: 90, damping: 26, mass: 0.5 });
-  const fullLine = useMotionValue(1);
+  const progress = useSpring(explored, { stiffness: 90, damping: 26, mass: 0.5 });
+  const dashArray = useTransform(totalLength, (length) => `${length} ${length}`);
+  const dashOffset = useTransform([progress, totalLength], (latest: number[]) => (latest[1] ?? 0) * (1 - (latest[0] ?? 0)));
+
+  useEffect(() => {
+    const element = wrapRef.current;
+    if (!element) return;
+    const update = () => setSize({ width: element.offsetWidth, height: element.offsetHeight });
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const d = size.width > 0 && size.height > 0 ? buildWavePath(size.width, size.height) : "";
+
+  useEffect(() => {
+    if (pathRef.current && d) totalLength.set(pathRef.current.getTotalLength());
+  }, [d, totalLength]);
 
   return (
-    <div className="scroll-wave" aria-hidden="true">
-      <svg viewBox={`0 0 100 ${WAVE_HEIGHT}`} preserveAspectRatio="none" focusable="false">
-        {/* Wide soft body of the "road" and the bright core share the same path and the same growth. */}
-        <motion.path
-          d={wavePath}
-          className="scroll-wave-road"
-          style={{ pathLength: reduceMotion ? fullLine : progress, opacity: reduceMotion ? 0.35 : 1 }}
-        />
-        <motion.path
-          d={wavePath}
-          className="scroll-wave-line"
-          style={{ pathLength: reduceMotion ? fullLine : progress, opacity: reduceMotion ? 0.35 : 1 }}
-        />
-      </svg>
+    <div className="scroll-wave" ref={wrapRef} aria-hidden="true">
+      {d && (
+        <svg width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} focusable="false">
+          <motion.path
+            ref={pathRef}
+            d={d}
+            className="scroll-wave-line"
+            style={reduceMotion ? { opacity: 0.35 } : { strokeDasharray: dashArray, strokeDashoffset: dashOffset }}
+          />
+        </svg>
+      )}
     </div>
   );
 }
