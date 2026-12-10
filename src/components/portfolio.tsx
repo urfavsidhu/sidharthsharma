@@ -23,9 +23,11 @@ import {
   Network,
   Palette,
   PanelsTopLeft,
+  Phone,
   Server,
   Sun,
   Terminal,
+  Twitter,
   Youtube,
   X,
   type LucideIcon,
@@ -47,11 +49,12 @@ const navigation = [
 ];
 
 const socialLinks: { label: string; href: string; Icon: LucideIcon }[] = [
-  { label: "GitHub", href: "https://github.com/username", Icon: Github },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/username", Icon: Linkedin },
+  { label: "GitHub", href: "https://github.com/urfavsidhu", Icon: Github },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/sidharth-sharma-043257433", Icon: Linkedin },
   { label: "YouTube", href: "https://www.youtube.com/@ExploitMetrix", Icon: Youtube },
-  { label: "Instagram", href: "https://www.instagram.com/username", Icon: Instagram },
-  { label: "Email", href: "mailto:hello@example.com", Icon: Mail },
+  { label: "X (Twitter)", href: "https://x.com/Sidhart46362858", Icon: Twitter },
+  { label: "Instagram", href: "https://instagram.com/urfav_sidhuu", Icon: Instagram },
+  { label: "Email", href: "mailto:bcasidharth@gmail.com", Icon: Mail },
 ];
 
 const skillGroups: { title: string; skills: { name: string; Icon: LucideIcon }[] }[] = [
@@ -104,7 +107,7 @@ const projects: Project[] = [
     description: "A focused habit tracker for building daily routines, keeping streaks, and seeing progress add up.",
     technologies: ["React", "TanStack Start", "Supabase"],
     liveUrl: "https://example.com/dailyhabits",
-    githubUrl: "https://github.com/username/dailyhabits",
+    githubUrl: "https://github.com/urfavsidhu",
     visual: "habits",
     Icon: Check,
   },
@@ -113,7 +116,7 @@ const projects: Project[] = [
     description: "A visitor guide to Kanpur Zoological Park, pairing animal information with a simple park map.",
     technologies: ["React", "Supabase"],
     liveUrl: "https://example.com/smart-zoo-navigator",
-    githubUrl: "https://github.com/username/smart-zoo-navigator",
+    githubUrl: "https://github.com/urfavsidhu",
     visual: "zoo",
     Icon: MapPin,
   },
@@ -122,7 +125,7 @@ const projects: Project[] = [
     description: "A cooperative gig-services platform concept developed for the Smart India Hackathon.",
     technologies: ["MongoDB", "Express", "React", "Node.js"],
     liveUrl: "https://example.com/sahyogseva",
-    githubUrl: "https://github.com/username/sahyogseva",
+    githubUrl: "https://github.com/urfavsidhu",
     visual: "services",
     Icon: BriefcaseBusiness,
   },
@@ -131,7 +134,7 @@ const projects: Project[] = [
     description: "A certificate verification concept that helps check academic credentials and flag suspicious records.",
     technologies: ["React", "Node.js"],
     liveUrl: "https://example.com/authenticity-validator",
-    githubUrl: "https://github.com/username/authenticity-validator",
+    githubUrl: "https://github.com/urfavsidhu",
     visual: "certificate",
     Icon: FileCheck2,
   },
@@ -565,9 +568,14 @@ function Contact() {
         <div className="contact-grid">
           <Reveal className="contact-copy">
             <p className="contact-lead">I’m open to internships, freelance opportunities, and thoughtful collaborations.</p>
-            <a className="contact-detail" href="mailto:hello@example.com">
+            <a className="contact-detail" href="mailto:bcasidharth@gmail.com">
               <span className="contact-detail-icon"><Mail aria-hidden="true" /></span>
-              <span><small>EMAIL</small><strong>hello@example.com</strong></span>
+              <span><small>EMAIL</small><strong>bcasidharth@gmail.com</strong></span>
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+            <a className="contact-detail" href="tel:+917880992379">
+              <span className="contact-detail-icon"><Phone aria-hidden="true" /></span>
+              <span><small>PHONE</small><strong>+91 78809 92379</strong></span>
               <ArrowUpRight aria-hidden="true" />
             </a>
             <div className="contact-detail">
