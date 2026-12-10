@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
@@ -30,12 +30,9 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 
 const profileName = "Sidharth Sharma";
 const location = "Uttar Pradesh, India";
@@ -554,18 +551,6 @@ function Projects() {
 }
 
 function Contact() {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const submittedForm = event.currentTarget;
-    const formData = new FormData(submittedForm);
-    const senderName = formData.get("name");
-    const greeting = typeof senderName === "string" && senderName.trim() ? `, ${senderName.trim()}` : "";
-    toast.success(`Thanks for reaching out${greeting}!`, {
-      description: "This preview form isn’t connected to email yet.",
-    });
-    submittedForm.reset();
-  };
-
   return (
     <section className="content-section contact-section scroll-section" id="contact">
       <div className="portfolio-shell">
@@ -590,31 +575,6 @@ function Contact() {
               <span><small>LOCATION</small><strong>{location}</strong></span>
             </div>
             <SocialLinks className="contact-socials" />
-          </Reveal>
-
-          <Reveal className="contact-form-panel" delay={0.08}>
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="form-fields-row">
-                <label className="form-field">
-                  <span>Name</span>
-                  <Input name="name" autoComplete="name" placeholder="Your name" required minLength={2} />
-                </label>
-                <label className="form-field">
-                  <span>Email</span>
-                  <Input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
-                </label>
-              </div>
-              <label className="form-field">
-                <span>Message</span>
-                <Textarea name="message" placeholder="Tell me a little about it…" required minLength={10} rows={5} />
-              </label>
-              <div className="form-submit-row">
-                <span id="contact-form-note">Your message stays in this preview.</span>
-                <Button type="submit" className="portfolio-button portfolio-button-primary">
-                  Send Message <ArrowRight aria-hidden="true" />
-                </Button>
-              </div>
-            </form>
           </Reveal>
         </div>
       </div>
