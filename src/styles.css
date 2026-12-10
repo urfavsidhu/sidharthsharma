@@ -1651,17 +1651,30 @@ a.contact-detail:hover strong {
   overflow: visible;
 }
 
+.scroll-wave-road,
 .scroll-wave-line {
   fill: none;
   stroke: var(--primary);
-  stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+}
+
+/* Wide, soft body of the road */
+.scroll-wave-road {
+  stroke-width: 44;
+  stroke: color-mix(in oklab, var(--line-glow) 16%, transparent);
+  filter: drop-shadow(0 0 26px color-mix(in oklab, var(--line-glow) 45%, transparent));
+}
+
+/* Bright core with layered glow */
+.scroll-wave-line {
+  stroke-width: 9;
   filter:
-    drop-shadow(0 0 6px color-mix(in oklab, var(--line-glow) 95%, transparent))
-    drop-shadow(0 0 20px color-mix(in oklab, var(--line-glow) 75%, transparent))
-    drop-shadow(0 0 48px color-mix(in oklab, var(--line-glow) 55%, transparent));
+    drop-shadow(0 0 4px var(--line-glow))
+    drop-shadow(0 0 16px color-mix(in oklab, var(--line-glow) 90%, transparent))
+    drop-shadow(0 0 40px color-mix(in oklab, var(--line-glow) 70%, transparent))
+    drop-shadow(0 0 80px color-mix(in oklab, var(--line-glow) 45%, transparent));
 }
 
 .ambient-dots {
@@ -1689,11 +1702,11 @@ a.contact-detail:hover strong {
 .skill-group,
 .project-card,
 .contact-copy {
-  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
-  background: color-mix(in oklab, var(--card) 36%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
+  background: color-mix(in oklab, var(--card) 58%, transparent);
   box-shadow: var(--shadow-soft);
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
-  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
 }
 
 .hero-grid {
@@ -1739,8 +1752,12 @@ a.contact-detail:hover strong {
     padding: 1.25rem;
   }
 
+  .scroll-wave-road {
+    stroke-width: 28;
+  }
+
   .scroll-wave-line {
-    stroke-width: 5;
+    stroke-width: 6;
   }
 
   .ambient-dots::before {
