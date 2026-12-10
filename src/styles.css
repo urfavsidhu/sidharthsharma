@@ -64,6 +64,10 @@
   --grid-line: oklch(0.4 0 0 / 22%);
   --shadow-soft: 0 22px 65px -34px oklch(0 0 0 / 90%);
   --shadow-accent: 0 20px 70px -32px oklch(1 0 0 / 22%);
+  --action: oklch(0.68 0.14 40);
+  --action-hover: oklch(0.74 0.14 40);
+  --action-foreground: oklch(0.16 0 0);
+  --line-glow: oklch(1 0 0);
 }
 
 :root[data-theme="light"] {
@@ -93,6 +97,10 @@
   --grid-line: oklch(0.7 0 0 / 22%);
   --shadow-soft: 0 22px 65px -34px oklch(0 0 0 / 22%);
   --shadow-accent: 0 20px 70px -32px oklch(0 0 0 / 28%);
+  --action: oklch(0.68 0.14 40);
+  --action-hover: oklch(0.62 0.14 40);
+  --action-foreground: oklch(0.16 0 0);
+  --line-glow: oklch(0 0 0);
 }
 
 @layer base {
@@ -1646,10 +1654,14 @@ a.contact-detail:hover strong {
 .scroll-wave-line {
   fill: none;
   stroke: var(--primary);
-  stroke-width: 3;
+  stroke-width: 7;
   stroke-linecap: round;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px var(--primary)) drop-shadow(0 0 16px color-mix(in oklab, var(--primary) 70%, transparent));
+  filter:
+    drop-shadow(0 0 6px color-mix(in oklab, var(--line-glow) 95%, transparent))
+    drop-shadow(0 0 20px color-mix(in oklab, var(--line-glow) 75%, transparent))
+    drop-shadow(0 0 48px color-mix(in oklab, var(--line-glow) 55%, transparent));
 }
 
 .ambient-dots {
@@ -1660,40 +1672,13 @@ a.contact-detail:hover strong {
   pointer-events: none;
 }
 
-.ambient-dots::before,
-.ambient-dots::after {
+.ambient-dots::before {
   position: absolute;
   inset: 0;
+  background-image: radial-gradient(circle at center, color-mix(in oklab, var(--primary) 38%, transparent) 0 1.2px, transparent 1.9px);
   background-size: 36px 36px;
   content: "";
-}
-
-.ambient-dots::before {
-  background-image: radial-gradient(circle at center, color-mix(in oklab, var(--primary) 38%, transparent) 0 1.2px, transparent 1.9px);
-  opacity: 0.6;
-}
-
-.ambient-dots::after {
-  background-image: radial-gradient(circle at center, var(--primary) 0 1.7px, color-mix(in oklab, var(--primary) 50%, transparent) 2.5px, transparent 7px);
-  -webkit-mask-image: linear-gradient(115deg, transparent 36%, #000 50%, transparent 64%);
-  mask-image: linear-gradient(115deg, transparent 36%, #000 50%, transparent 64%);
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  animation: dots-wave 12s ease-in-out infinite alternate;
-}
-
-@keyframes dots-wave {
-  from {
-    -webkit-mask-position: 0% 0;
-    mask-position: 0% 0;
-  }
-
-  to {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
+  opacity: 0.35;
 }
 
 /* ---------- Frosted glass cards so text stays readable over the line ---------- */
@@ -1704,11 +1689,11 @@ a.contact-detail:hover strong {
 .skill-group,
 .project-card,
 .contact-copy {
-  border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
-  background: color-mix(in oklab, var(--card) 58%, transparent);
+  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  background: color-mix(in oklab, var(--card) 36%, transparent);
   box-shadow: var(--shadow-soft);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
 }
 
 .hero-grid {
@@ -1755,22 +1740,14 @@ a.contact-detail:hover strong {
   }
 
   .scroll-wave-line {
-    stroke-width: 2.5;
+    stroke-width: 5;
   }
 
-  .ambient-dots::before,
-  .ambient-dots::after {
+  .ambient-dots::before {
     background-size: 30px 30px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ambient-dots::after {
-    animation: none;
-    -webkit-mask-position: 50% 0;
-    mask-position: 50% 0;
-  }
-}
 
 /* ---------- Merged cards: heading lives inside the card, no separate box ---------- */
 .section-heading--inline {
@@ -1812,19 +1789,40 @@ a.contact-detail:hover strong {
   }
 }
 
-/* ---------- Monochrome tuning: softer glows in light theme ---------- */
-:root[data-theme="light"] .scroll-wave-line {
-  filter: none;
-}
-
-:root[data-theme="light"] .ambient-dots::before {
-  opacity: 0.3;
-}
-
-:root[data-theme="light"] .ambient-dots::after {
-  background-image: radial-gradient(circle at center, var(--primary) 0 1.4px, transparent 2.4px);
-}
-
+/* ---------- Monochrome tuning: soften portrait glow in light theme ---------- */
 :root[data-theme="light"] .portrait-frame::before {
   background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 8%, transparent), transparent 78%);
+}
+
+/* ---------- Action buttons: Claude orange ---------- */
+.header-cta,
+.project-link-primary {
+  border-color: transparent;
+  background: var(--action);
+  color: var(--action-foreground);
+  font-weight: 600;
+  box-shadow: 0 10px 28px -14px var(--action);
+}
+
+.header-cta:hover,
+.project-link-primary:hover {
+  border-color: transparent;
+  background: var(--action-hover);
+  color: var(--action-foreground);
+}
+
+.project-link:not(.project-link-primary),
+.back-to-top,
+.scroll-cue {
+  border: 1px solid var(--action);
+  background: transparent;
+  color: var(--action);
+}
+
+.project-link:not(.project-link-primary):hover,
+.back-to-top:hover,
+.scroll-cue:hover {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-foreground);
 }
