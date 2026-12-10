@@ -159,7 +159,7 @@
   top: 0;
   border-bottom: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
   background: color-mix(in oklab, var(--background) 86%, transparent);
-  backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(12px);
 }
 
 .header-inner {
@@ -1651,6 +1651,13 @@ a.contact-detail:hover strong {
   overflow: visible;
 }
 
+.scroll-wave-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: clip-path;
+}
+
 .scroll-wave-line {
   fill: none;
   stroke: var(--primary);
@@ -1660,8 +1667,24 @@ a.contact-detail:hover strong {
   filter:
     drop-shadow(0 0 3px var(--line-glow))
     drop-shadow(0 0 12px var(--line-glow))
-    drop-shadow(0 0 28px color-mix(in oklab, var(--line-glow) 85%, transparent))
-    drop-shadow(0 0 56px color-mix(in oklab, var(--line-glow) 60%, transparent));
+    drop-shadow(0 0 28px color-mix(in oklab, var(--line-glow) 80%, transparent));
+}
+
+/* Glowing tip that rides on the line while it grows */
+.scroll-wave-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow:
+    0 0 10px 2px var(--line-glow),
+    0 0 28px 8px color-mix(in oklab, var(--line-glow) 75%, transparent),
+    0 0 64px 20px color-mix(in oklab, var(--line-glow) 45%, transparent);
+  will-change: transform;
 }
 
 .ambient-dots {
@@ -1692,8 +1715,8 @@ a.contact-detail:hover strong {
   border: 1px solid color-mix(in oklab, var(--border) 75%, transparent);
   background: color-mix(in oklab, var(--card) 58%, transparent);
   box-shadow: var(--shadow-soft);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .hero-grid {
@@ -1825,4 +1848,42 @@ a.contact-detail:hover strong {
   border-color: var(--action);
   background: var(--action);
   color: var(--action-foreground);
+}
+
+/* Once a card has finished revealing, drop its leftover blur(0px) filter (saves a GPU layer per card). */
+.reveal-settled {
+  filter: none !important;
+}
+
+/* ---------- Performance ---------- */
+
+/* Stop the endless hero animations while the hero is scrolled out of view. */
+.hero-section[data-offscreen="true"] *,
+.hero-section[data-offscreen="true"] *::before,
+.hero-section[data-offscreen="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Each card paints on its own, so one card changing never repaints the others. */
+.about-copy,
+.facts-panel,
+.skill-group,
+.project-card,
+.contact-copy {
+  contain: paint;
+}
+
+/* Phones and tablets: live blur is the most expensive effect, so use a slightly more solid glass instead. */
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  .hero-grid,
+  .section-heading,
+  .about-copy,
+  .facts-panel,
+  .skill-group,
+  .project-card,
+  .contact-copy {
+    background: color-mix(in oklab, var(--card) 78%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
