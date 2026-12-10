@@ -1651,30 +1651,17 @@ a.contact-detail:hover strong {
   overflow: visible;
 }
 
-.scroll-wave-road,
 .scroll-wave-line {
   fill: none;
   stroke: var(--primary);
+  stroke-width: 8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-/* Wide, soft body of the road */
-.scroll-wave-road {
-  stroke-width: 44;
-  stroke: color-mix(in oklab, var(--line-glow) 16%, transparent);
-  filter: drop-shadow(0 0 26px color-mix(in oklab, var(--line-glow) 45%, transparent));
-}
-
-/* Bright core with layered glow */
-.scroll-wave-line {
-  stroke-width: 9;
   filter:
-    drop-shadow(0 0 4px var(--line-glow))
-    drop-shadow(0 0 16px color-mix(in oklab, var(--line-glow) 90%, transparent))
-    drop-shadow(0 0 40px color-mix(in oklab, var(--line-glow) 70%, transparent))
-    drop-shadow(0 0 80px color-mix(in oklab, var(--line-glow) 45%, transparent));
+    drop-shadow(0 0 3px var(--line-glow))
+    drop-shadow(0 0 12px var(--line-glow))
+    drop-shadow(0 0 28px color-mix(in oklab, var(--line-glow) 85%, transparent))
+    drop-shadow(0 0 56px color-mix(in oklab, var(--line-glow) 60%, transparent));
 }
 
 .ambient-dots {
@@ -1750,10 +1737,6 @@ a.contact-detail:hover strong {
   .about-copy,
   .contact-copy {
     padding: 1.25rem;
-  }
-
-  .scroll-wave-road {
-    stroke-width: 28;
   }
 
   .scroll-wave-line {
