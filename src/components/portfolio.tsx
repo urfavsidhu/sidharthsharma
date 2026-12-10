@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -142,25 +142,34 @@ const projects: Project[] = [
 
 const WAVE_HEIGHT = 1000;
 const WAVE_SEGMENTS = 10;
-const WAVE_LEFT = 10;
-const WAVE_RIGHT = 90;
+const WAVE_LEFT = 8;
+const WAVE_RIGHT = 92;
 
+// One continuous zig-zag: straight diagonals, alternating right -> left -> right.
 const wavePath = (() => {
   const step = WAVE_HEIGHT / WAVE_SEGMENTS;
   let d = `M ${WAVE_RIGHT} 0`;
   for (let i = 0; i < WAVE_SEGMENTS; i += 1) {
-    const fromX = i % 2 === 0 ? WAVE_RIGHT : WAVE_LEFT;
     const toX = i % 2 === 0 ? WAVE_LEFT : WAVE_RIGHT;
-    const y = i * step;
-    d += ` C ${fromX} ${y + step / 2}, ${toX} ${y + step / 2}, ${toX} ${y + step}`;
+    d += ` L ${toX} ${(i + 1) * step}`;
   }
   return d;
 })();
 
 function ScrollWave() {
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.5 });
+  const { scrollY } = useScroll();
+
+  // The tip of the line stays a little ahead of the viewport and reaches the very bottom at the end of the page.
+  const tip = useTransform(scrollY, (y) => {
+    if (typeof window === "undefined") return 0;
+    const pageHeight = document.documentElement.scrollHeight;
+    const viewport = window.innerHeight;
+    const maxScroll = Math.max(pageHeight - viewport, 1);
+    const ratio = Math.min(Math.max(y / maxScroll, 0), 1);
+    return Math.min((y + viewport * (0.6 + 0.4 * ratio)) / pageHeight, 1);
+  });
+  const progress = useSpring(tip, { stiffness: 90, damping: 26, mass: 0.5 });
   const fullLine = useMotionValue(1);
 
   return (
@@ -194,8 +203,8 @@ function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-      {...(reduceMotion ? {} : { whileInView: { opacity: 1, y: 0 } })}
+      initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(12px)" }}
+      {...(reduceMotion ? {} : { whileInView: { opacity: 1, y: 0, filter: "blur(0px)" } })}
       viewport={{ once: true, amount: 0.16 }}
       transition={{ duration: 0.64, delay, ease: [0.22, 0.68, 0, 1] }}
     >
