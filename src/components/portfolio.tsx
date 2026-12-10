@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -161,26 +161,51 @@ function ScrollWave() {
   const { scrollY } = useScroll();
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
+  const pageHeightRef = useRef(0);
+  const samplesRef = useRef<{ xs: number[]; ys: number[] }>({ xs: [], ys: [] });
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const totalLength = useMotionValue(0);
 
-  // How much of the page has been explored: the tip stays inside the viewport and reaches the very end at the bottom.
+  // How much of the page has been explored. The tip stays inside the viewport and reaches the very end at the bottom.
+  // The page height is cached (no layout reads while scrolling).
   const explored = useTransform(scrollY, (y) => {
-    if (typeof window === "undefined") return 0;
-    const pageHeight = document.documentElement.scrollHeight;
+    const pageHeight = pageHeightRef.current;
+    if (typeof window === "undefined" || pageHeight <= 0) return 0;
     const viewport = window.innerHeight;
     const maxScroll = Math.max(pageHeight - viewport, 1);
     const ratio = Math.min(Math.max(y / maxScroll, 0), 1);
     return Math.min((y + viewport * (0.6 + 0.4 * ratio)) / pageHeight, 1);
   });
   const progress = useSpring(explored, { stiffness: 90, damping: 26, mass: 0.5 });
-  const dashArray = useTransform(totalLength, (length) => `${length} ${length}`);
-  const dashOffset = useTransform([progress, totalLength], (latest: number[]) => (latest[1] ?? 0) * (1 - (latest[0] ?? 0)));
+
+  // The glowing line is drawn once. Scrolling only reveals more of it with a cheap clip (no re-painting of the glow).
+  const clip = useTransform(progress, (p) => `inset(0px 0px ${((1 - p) * 100).toFixed(3)}% 0px)`);
+  const headY = useTransform(progress, (p) => p * pageHeightRef.current);
+  const headX = useTransform(headY, (y) => {
+    const { xs, ys } = samplesRef.current;
+    if (ys.length === 0) return 0;
+    let low = 0;
+    let high = ys.length - 1;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if ((ys[mid] ?? 0) < y) low = mid + 1;
+      else high = mid;
+    }
+    const upperY = ys[low] ?? y;
+    const lowerY = ys[Math.max(low - 1, 0)] ?? upperY;
+    const upperX = xs[low] ?? 0;
+    const lowerX = xs[Math.max(low - 1, 0)] ?? upperX;
+    const span = upperY - lowerY;
+    const t = span > 0 ? Math.min(Math.max((y - lowerY) / span, 0), 1) : 1;
+    return lowerX + (upperX - lowerX) * t;
+  });
 
   useEffect(() => {
     const element = wrapRef.current;
     if (!element) return;
-    const update = () => setSize({ width: element.offsetWidth, height: element.offsetHeight });
+    const update = () => {
+      pageHeightRef.current = element.offsetHeight;
+      setSize({ width: element.offsetWidth, height: element.offsetHeight });
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
@@ -189,21 +214,39 @@ function ScrollWave() {
 
   const d = size.width > 0 && size.height > 0 ? buildWavePath(size.width, size.height) : "";
 
+  // Sample the path once so the glowing head can sit exactly on the line at the revealed height.
   useEffect(() => {
-    if (pathRef.current && d) totalLength.set(pathRef.current.getTotalLength());
-  }, [d, totalLength]);
+    const path = pathRef.current;
+    if (!path || !d) return;
+    const total = path.getTotalLength();
+    const count = 300;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let i = 0; i <= count; i += 1) {
+      const point = path.getPointAtLength((total * i) / count);
+      xs.push(point.x);
+      ys.push(point.y);
+    }
+    samplesRef.current = { xs, ys };
+    headY.set(progress.get() * size.height);
+  }, [d, headY, progress, size.height]);
 
   return (
     <div className="scroll-wave" ref={wrapRef} aria-hidden="true">
       {d && (
-        <svg width={size.width} height={size.height} viewBox={`0 0 ${size.width} ${size.height}`} focusable="false">
-          <motion.path
-            ref={pathRef}
-            d={d}
-            className="scroll-wave-line"
-            style={reduceMotion ? { opacity: 0.35 } : { strokeDasharray: dashArray, strokeDashoffset: dashOffset }}
-          />
-        </svg>
+        <>
+          <motion.svg
+            className="scroll-wave-svg"
+            width={size.width}
+            height={size.height}
+            viewBox={`0 0 ${size.width} ${size.height}`}
+            focusable="false"
+            style={reduceMotion ? { opacity: 0.35 } : { clipPath: clip }}
+          >
+            <path ref={pathRef} d={d} className="scroll-wave-line" />
+          </motion.svg>
+          {!reduceMotion && <motion.span className="scroll-wave-head" style={{ x: headX, y: headY }} />}
+        </>
       )}
     </div>
   );
@@ -223,14 +266,16 @@ function Reveal({
   delay?: number;
 }) {
   const reduceMotion = useReducedMotion();
+  const [settled, setSettled] = useState(false);
 
   return (
     <motion.div
-      className={className}
+      className={`${className ?? ""}${settled ? " reveal-settled" : ""}`}
       initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(12px)" }}
       {...(reduceMotion ? {} : { whileInView: { opacity: 1, y: 0, filter: "blur(0px)" } })}
       viewport={{ once: true, amount: 0.16 }}
       transition={{ duration: 0.64, delay, ease: [0.22, 0.68, 0, 1] }}
+      onAnimationComplete={() => setSettled(true)}
     >
       {children}
     </motion.div>
@@ -374,7 +419,8 @@ function ProfilePhoto() {
       {!imageUnavailable ? (
         <img
           className="portrait-image"
-          src="/profile.png"
+          src="/profile.webp"
+          decoding="async"
           alt={`Portrait of ${profileName}`}
           fetchPriority="high"
           onError={() => setImageUnavailable(true)}
@@ -403,11 +449,34 @@ function SocialLinks({ className = "" }: { className?: string }) {
   );
 }
 
-function Hero() {
+// Only this small component re-renders while typing, not the whole Hero.
+function TypingRole() {
   const role = useTypingRole();
 
   return (
-    <section className="hero-section scroll-section" id="home">
+    <>
+      <span>{role}</span>
+      <span className="typing-caret" aria-hidden="true" />
+    </>
+  );
+}
+
+function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Pause the endless hero animations (portrait float, caret blink, scroll cue) while the hero is off screen.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      section.setAttribute("data-offscreen", entry && !entry.isIntersecting ? "true" : "false");
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section className="hero-section scroll-section" id="home" ref={sectionRef}>
       <div className="portfolio-shell hero-shell">
         <div className="hero-grid">
           <Reveal className="hero-photo-column">
@@ -420,7 +489,7 @@ function Hero() {
               <p className="hero-kicker"><span className="status-mark" aria-hidden="true" /> OPEN TO OPPORTUNITIES</p>
               <p className="hero-greeting">Hi, I’m</p>
               <h1>{profileName}<span className="accent-dot">.</span></h1>
-              <p className="hero-role"><span>{role}</span><span className="typing-caret" aria-hidden="true" /></p>
+              <p className="hero-role"><TypingRole /></p>
             </Reveal>
 
             <Reveal className="hero-details" delay={0.14}>
