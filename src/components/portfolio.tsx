@@ -352,14 +352,6 @@ function Hero() {
 
             <Reveal className="hero-details" delay={0.14}>
               <p className="hero-description">BCA student building real-world web apps and learning the MERN stack.</p>
-              <div className="hero-actions">
-                <Button asChild className="portfolio-button portfolio-button-primary">
-                  <a href="#projects">View Projects <ArrowRight aria-hidden="true" /></a>
-                </Button>
-                <Button asChild variant="outline" className="portfolio-button portfolio-button-secondary">
-                  <a href="/resume.pdf" download>Download Resume <ArrowDown aria-hidden="true" /></a>
-                </Button>
-              </div>
               <SocialLinks className="hero-socials" />
             </Reveal>
           </div>
