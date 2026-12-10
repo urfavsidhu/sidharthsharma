@@ -209,11 +209,11 @@ function useTypingRole() {
 
 function PortfolioNav() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("portfolio-theme");
-    const nextTheme = storedTheme === "light" ? "light" : "dark";
+    const nextTheme = storedTheme === "dark" ? "dark" : "light";
     setTheme(nextTheme);
     document.documentElement.dataset["theme"] = nextTheme;
   }, []);
@@ -301,7 +301,7 @@ function ProfilePhoto() {
       {!imageUnavailable ? (
         <img
           className="portrait-image"
-          src="/profile.jpg"
+          src="/profile.png"
           alt={`Portrait of ${profileName}`}
           fetchPriority="high"
           onError={() => setImageUnavailable(true)}
@@ -343,22 +343,27 @@ function Hero() {
             <div className="portrait-caption"><span>Based in</span><strong>{location}</strong></div>
           </Reveal>
 
-          <Reveal className="hero-copy-column" delay={0.08}>
-            <p className="hero-kicker"><span className="status-mark" aria-hidden="true" /> OPEN TO OPPORTUNITIES</p>
-            <p className="hero-greeting">Hi, I’m</p>
-            <h1>{profileName}<span className="accent-dot">.</span></h1>
-            <p className="hero-role"><span>{role}</span><span className="typing-caret" aria-hidden="true" /></p>
-            <p className="hero-description">BCA student building real-world web apps and learning the MERN stack.</p>
-            <div className="hero-actions">
-              <Button asChild className="portfolio-button portfolio-button-primary">
-                <a href="#projects">View Projects <ArrowRight aria-hidden="true" /></a>
-              </Button>
-              <Button asChild variant="outline" className="portfolio-button portfolio-button-secondary">
-                <a href="/resume.pdf" download>Download Resume <ArrowDown aria-hidden="true" /></a>
-              </Button>
-            </div>
-            <SocialLinks className="hero-socials" />
-          </Reveal>
+          <div className="hero-copy-column">
+            <Reveal className="hero-identity" delay={0.08}>
+              <p className="hero-kicker"><span className="status-mark" aria-hidden="true" /> OPEN TO OPPORTUNITIES</p>
+              <p className="hero-greeting">Hi, I’m</p>
+              <h1>{profileName}<span className="accent-dot">.</span></h1>
+              <p className="hero-role"><span>{role}</span><span className="typing-caret" aria-hidden="true" /></p>
+            </Reveal>
+
+            <Reveal className="hero-details" delay={0.14}>
+              <p className="hero-description">BCA student building real-world web apps and learning the MERN stack.</p>
+              <div className="hero-actions">
+                <Button asChild className="portfolio-button portfolio-button-primary">
+                  <a href="#projects">View Projects <ArrowRight aria-hidden="true" /></a>
+                </Button>
+                <Button asChild variant="outline" className="portfolio-button portfolio-button-secondary">
+                  <a href="/resume.pdf" download>Download Resume <ArrowDown aria-hidden="true" /></a>
+                </Button>
+              </div>
+              <SocialLinks className="hero-socials" />
+            </Reveal>
+          </div>
         </div>
 
         <Button asChild variant="ghost" size="icon" className="scroll-cue">
