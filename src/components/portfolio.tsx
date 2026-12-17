@@ -30,6 +30,7 @@ import {
   Twitter,
   Youtube,
   X,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -89,7 +90,7 @@ const skillGroups: { title: string; skills: { name: string; Icon: LucideIcon }[]
   },
 ];
 
-type ProjectVisual = "habits" | "zoo" | "services" | "certificate";
+type ProjectVisual = "habits" | "zoo" | "services" | "certificate" | "workdone";
 
 type Project = {
   name: string;
@@ -102,6 +103,15 @@ type Project = {
 };
 
 const projects: Project[] = [
+  {
+    name: "OCWorkDone",
+    description: "A one-click work-done web app that automates repetitive tasks, like turning a photo into a ready-to-print passport sheet, without juggling multiple tools.",
+    technologies: ["React", "Automation", "Vercel"],
+    liveUrl: "https://ocworkdone.vercel.app",
+    githubUrl: "https://github.com/urfavsidhu",
+    visual: "workdone",
+    Icon: Zap,
+  },
   {
     name: "DailyHabits",
     description: "A focused habit tracker for building daily routines, keeping streaks, and seeing progress add up.",
@@ -541,7 +551,7 @@ function About() {
     { label: "Open to", value: "Internships / Freelance", Icon: BriefcaseBusiness },
   ];
   const stats = [
-    { value: "4+", label: "Projects" },
+    { value: "5+", label: "Projects" },
     { value: "01", label: "YouTube channel" },
     { value: "MERN", label: "Learning" },
   ];
@@ -642,6 +652,16 @@ function ProjectArtwork({ project }: { project: Project }) {
           <div className="services-preview">
             <div className="service-row"><span className="service-avatar">UX</span><span><strong>UI designer</strong><small>Remote · 3 days</small></span><b>Open</b></div>
             <div className="service-row"><span className="service-avatar">WD</span><span><strong>Web developer</strong><small>Flexible · 1 week</small></span><b>Open</b></div>
+          </div>
+        )}
+        {project.visual === "workdone" && (
+          <div className="workdone-preview">
+            <div className="workdone-steps">
+              <span>Crop</span><i />
+              <span>Remove BG</span><i />
+              <span>A4 Sheet</span>
+            </div>
+            <div className="workdone-button"><Zap aria-hidden="true" /> One Click</div>
           </div>
         )}
         {project.visual === "certificate" && (
