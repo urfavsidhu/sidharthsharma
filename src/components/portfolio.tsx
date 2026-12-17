@@ -130,24 +130,6 @@ const projects: Project[] = [
     visual: "zoo",
     Icon: MapPin,
   },
-  {
-    name: "SahyogSeva",
-    description: "A cooperative gig-services platform concept developed for the Smart India Hackathon.",
-    technologies: ["MongoDB", "Express", "React", "Node.js"],
-    liveUrl: "https://example.com/sahyogseva",
-    githubUrl: "https://github.com/urfavsidhu",
-    visual: "services",
-    Icon: BriefcaseBusiness,
-  },
-  {
-    name: "Authenticity Validator",
-    description: "A certificate verification concept that helps check academic credentials and flag suspicious records.",
-    technologies: ["React", "Node.js"],
-    liveUrl: "https://example.com/authenticity-validator",
-    githubUrl: "https://github.com/urfavsidhu",
-    visual: "certificate",
-    Icon: FileCheck2,
-  },
 ];
 
 // One single glowing wave, drawn in real pixels for the full page height (no stretching).
