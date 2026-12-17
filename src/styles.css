@@ -806,6 +806,10 @@
   background: linear-gradient(145deg, var(--surface-raised), color-mix(in oklab, var(--surface-soft) 75%, var(--primary) 25%));
 }
 
+.project-art--workdone {
+  background: linear-gradient(145deg, color-mix(in oklab, var(--surface-soft) 70%, var(--primary) 30%), var(--surface-raised));
+}
+
 .project-art-window {
   width: min(100%, 24rem);
   min-height: 9.5rem;
@@ -848,7 +852,8 @@
 .habit-preview,
 .zoo-preview,
 .services-preview,
-.certificate-preview {
+.certificate-preview,
+.workdone-preview {
   min-height: 6.2rem;
   margin-top: 0.55rem;
   padding: 0.65rem;
@@ -1035,6 +1040,57 @@
 .certificate-stamp span {
   font-size: 0.38rem;
   font-weight: 700;
+}
+
+.workdone-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.workdone-steps {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.workdone-steps span {
+  padding: 0.28rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.52rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workdone-steps i {
+  width: 0.7rem;
+  height: 1px;
+  background: color-mix(in oklab, var(--primary) 55%, var(--border));
+}
+
+.workdone-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  border-radius: 99px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.65rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -10px var(--primary);
+}
+
+.workdone-button svg {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 
 .project-content {
