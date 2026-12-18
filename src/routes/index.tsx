@@ -1,143 +1,78 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  Outlet,
-  Link,
-  createRootRouteWithContext,
-  useRouter,
-  HeadContent,
-  Scripts,
-  type ErrorComponentProps,
-} from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { PortfolioPage } from "@/components/portfolio";
 
-import appCss from "../styles.css?url";
-import interFont from "../assets/fonts/inter-latin-wght-normal.woff2?url";
-import spaceGroteskFont from "../assets/fonts/space-grotesk-latin-wght-normal.woff2?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+const SITE_URL = "https://sidharthsharma.vercel.app";
+const SITE_NAME = "Sidharth Sharma";
+const SITE_ALTERNATE_NAME = "Sidharth.dev";
+const PHOTO_URL = `${SITE_URL}/profile.webp`;
+const DESCRIPTION =
+  "Meet Sidharth Sharma, a BCA student building real-world web apps with React and learning the MERN stack.";
 
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
+// WebSite (site name) + Person structured data. Every value mirrors content already visible on the page.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      // Preferred site name for Google Search, plus an alternate. Keep in sync with og:site_name in __root.tsx.
+      name: SITE_NAME,
+      alternateName: SITE_ALTERNATE_NAME,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: "Sidharth Sharma",
+      url: `${SITE_URL}/`,
+      image: PHOTO_URL,
+      description: DESCRIPTION,
+      jobTitle: "Full Stack Developer",
+      address: { "@type": "PostalAddress", addressRegion: "Uttar Pradesh", addressCountry: "IN" },
+      knowsAbout: ["React", "Node.js", "Express", "MongoDB", "Supabase", "Tailwind CSS"],
+      sameAs: [
+        "https://github.com/urfavsidhu",
+        "https://www.linkedin.com/in/sidharth-sharma-043257433",
+        "https://www.youtube.com/@ExploitMetrix",
+        "https://x.com/Sidhart46362858",
+        "https://instagram.com/urfav_sidhuu",
+      ],
+    },
+  ],
+};
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
-  const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createFileRoute("/")({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sidharth Sharma | Full Stack Developer Portfolio" },
-      { name: "description", content: "Sidharth Sharma's developer portfolio and selected web projects." },
-      { name: "author", content: "Sidharth Sharma" },
-      { property: "og:site_name", content: "Sidharth Sharma" },
-      { property: "og:title", content: "Sidharth Sharma | Full Stack Developer Portfolio" },
-      { property: "og:description", content: "Selected projects and skills from Sidharth Sharma, a BCA student learning full-stack development." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Sidhart46362858" },
-    ],
-    links: [
-      // Fonts are self-hosted (see styles.css); preload so they download in parallel with the stylesheet.
-      { rel: "preload", href: interFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
-      { rel: "preload", href: spaceGroteskFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: appCss,
+        name: "description",
+        content: DESCRIPTION,
       },
-      // Google Search shows one favicon per site, so this is the only icon declared. 96x96 is a multiple of 48px.
-      { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96x96.png" },
+      { property: "og:title", content: "Sidharth Sharma | Full Stack Developer Portfolio" },
+      {
+        property: "og:description",
+        content:
+          "A portfolio of web projects, skills, and opportunities from Sidharth Sharma, a BCA student and developer.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE_URL}/` },
+      { property: "og:image", content: PHOTO_URL },
+      { property: "og:image:width", content: "720" },
+      { property: "og:image:height", content: "960" },
+      { property: "og:image:alt", content: "Portrait of Sidharth Sharma" },
+      // The preview image is a portrait cut-out, so the compact card fits it better than the wide one.
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:image", content: PHOTO_URL },
     ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(structuredData) }],
   }),
-  shellComponent: RootShell,
-  component: RootComponent,
-  notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+  component: Index,
 });
 
-function RootShell({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var t=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}",
-          }}
-        />
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  );
-}
-
-function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-    </QueryClientProvider>
-  );
+function Index() {
+  return <PortfolioPage />;
 }
