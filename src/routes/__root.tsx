@@ -101,7 +101,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      // Google Search shows one favicon per site, so this is the only icon declared. 96x96 is a multiple of 48px.
+      { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96x96.png" },
     ],
   }),
   shellComponent: RootShell,
