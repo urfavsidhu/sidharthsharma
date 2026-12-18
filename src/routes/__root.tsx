@@ -10,8 +10,9 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
+import interFont from "../assets/fonts/inter-latin-wght-normal.woff2?url";
+import spaceGroteskFont from "../assets/fonts/space-grotesk-latin-wght-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -84,20 +85,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sidharth Sharma | Full Stack Developer Portfolio" },
       { name: "description", content: "Sidharth Sharma's developer portfolio and selected web projects." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Sidharth Sharma" },
+      { property: "og:site_name", content: "Sidharth Sharma" },
       { property: "og:title", content: "Sidharth Sharma | Full Stack Developer Portfolio" },
       { property: "og:description", content: "Selected projects and skills from Sidharth Sharma, a BCA student learning full-stack development." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@Sidhart46362858" },
     ],
     links: [
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap",
-      },
+      // Fonts are self-hosted (see styles.css); preload so they download in parallel with the stylesheet.
+      { rel: "preload", href: interFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
+      { rel: "preload", href: spaceGroteskFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -138,7 +137,6 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-        <Toaster position="top-right" />
     </QueryClientProvider>
   );
 }
