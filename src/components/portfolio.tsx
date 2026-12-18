@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import {
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  m,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -226,7 +236,7 @@ function ScrollWave() {
     <div className="scroll-wave" ref={wrapRef} aria-hidden="true">
       {d && (
         <>
-          <motion.svg
+          <m.svg
             className="scroll-wave-svg"
             width={size.width}
             height={size.height}
@@ -235,8 +245,10 @@ function ScrollWave() {
             style={reduceMotion ? { opacity: 0.35 } : { clipPath: clip }}
           >
             <path ref={pathRef} d={d} className="scroll-wave-line" />
-          </motion.svg>
-          {!reduceMotion && <motion.span className="scroll-wave-head" style={{ x: headX, y: headY, opacity: headOpacity }} />}
+          </m.svg>
+          {!reduceMotion && (
+            <m.span className="scroll-wave-head" style={{ x: headX, y: headY, opacity: headOpacity }} />
+          )}
         </>
       )}
     </div>
@@ -251,25 +263,41 @@ function Reveal({
   children,
   className,
   delay = 0,
+  blur = true,
+  fastPaint = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  // `filter: blur()` cannot run on the compositor. Above-the-fold reveals skip it so they animate
+  // with opacity + transform only; below-the-fold reveals keep the original blur-in effect.
+  blur?: boolean;
+  // Framer Motion renders a starting opacity of 0 as 0.001 so the browser still counts the content as
+  // painted (needed for FCP/LCP of the hero). Below-the-fold reveals don't need that: they start at a true
+  // 0, so tools such as axe treat them as invisible instead of scoring their half-faded text.
+  fastPaint?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
   const [settled, setSettled] = useState(false);
+  const hiddenOpacity = useMotionValue(0);
+
+  const hiddenState = blur ? { opacity: 0, y: 22, filter: "blur(12px)" } : { opacity: 0, y: 22 };
+  const shownState = blur ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 1, y: 0 };
+  const startsAtTrueZero = !reduceMotion && !fastPaint;
 
   return (
-    <motion.div
+    <m.div
+      data-reveal=""
       className={`${className ?? ""}${settled ? " reveal-settled" : ""}`}
-      initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(12px)" }}
-      {...(reduceMotion ? {} : { whileInView: { opacity: 1, y: 0, filter: "blur(0px)" } })}
+      {...(startsAtTrueZero ? { style: { opacity: hiddenOpacity } } : {})}
+      initial={reduceMotion ? false : hiddenState}
+      {...(reduceMotion ? {} : { whileInView: shownState })}
       viewport={{ once: true, amount: 0.16 }}
       transition={{ duration: 0.64, delay, ease: [0.22, 0.68, 0, 1] }}
       onAnimationComplete={() => setSettled(true)}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -380,7 +408,7 @@ function PortfolioNav() {
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.nav
+          <m.nav
             className="mobile-nav"
             aria-label="Mobile navigation"
             initial={{ opacity: 0, height: 0 }}
@@ -395,7 +423,7 @@ function PortfolioNav() {
                 </Button>
               ))}
             </div>
-          </motion.nav>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>
@@ -403,6 +431,11 @@ function PortfolioNav() {
 }
 
 const photoSources = ["/profile.webp", "/profile.png"];
+// Intrinsic size of /profile.webp (3:4). Explicit width/height let the browser reserve space before the image loads.
+const PHOTO_WIDTH = 720;
+const PHOTO_HEIGHT = 960;
+// Smaller files for narrow screens; only the WebP has resized variants, so the PNG fallback gets no srcset.
+const photoSrcSet = "/profile-336.webp 336w, /profile-480.webp 480w, /profile.webp 720w";
 
 function ProfilePhoto() {
   // Try the light WebP first, fall back to the PNG, and only then show the placeholder.
@@ -416,6 +449,10 @@ function ProfilePhoto() {
           key={imageSrc}
           className="portrait-image"
           src={imageSrc}
+          srcSet={sourceIndex === 0 ? photoSrcSet : undefined}
+          sizes={sourceIndex === 0 ? "(max-width: 680px) 40vw, 26rem" : undefined}
+          width={PHOTO_WIDTH}
+          height={PHOTO_HEIGHT}
           decoding="async"
           alt={`Portrait of ${profileName}`}
           fetchPriority="high"
@@ -475,20 +512,20 @@ function Hero() {
     <section className="hero-section scroll-section" id="home" ref={sectionRef}>
       <div className="portfolio-shell hero-shell">
         <div className="hero-grid">
-          <Reveal className="hero-photo-column">
+          <Reveal className="hero-photo-column" blur={false} fastPaint>
             <ProfilePhoto />
             <div className="portrait-caption"><span>Based in</span><strong>{location}</strong></div>
           </Reveal>
 
           <div className="hero-copy-column">
-            <Reveal className="hero-identity" delay={0.08}>
+            <Reveal className="hero-identity" delay={0.08} blur={false} fastPaint>
               <p className="hero-kicker"><span className="status-mark" aria-hidden="true" /> OPEN TO OPPORTUNITIES</p>
               <p className="hero-greeting">Hi, I’m</p>
               <h1>{profileName}<span className="accent-dot">.</span></h1>
               <p className="hero-role"><TypingRole /></p>
             </Reveal>
 
-            <Reveal className="hero-details" delay={0.14}>
+            <Reveal className="hero-details" delay={0.14} blur={false} fastPaint>
               <p className="hero-description">BCA student building real-world web apps and learning the MERN stack.</p>
             </Reveal>
           </div>
@@ -542,7 +579,7 @@ function About() {
     <section className="content-section scroll-section" id="about">
       <div className="portfolio-shell">
         <div className="about-grid">
-          <Reveal className="about-copy">
+          <Reveal className="about-copy" blur={false}>
             <SectionHeading inline index="01" eyebrow="A little about me" title="About Me" />
             <p>
               I’m a second-year BCA student who loves turning ideas into useful web experiences. I build with React and Supabase, explore the MERN stack, and share tech content through my YouTube channel, <strong>Exploit Metrix</strong>.
@@ -753,18 +790,20 @@ function Footer() {
 
 export function PortfolioPage() {
   return (
-    <div className="portfolio-page">
-      <AmbientDots />
-      <ScrollWave />
-      <PortfolioNav />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <LazyMotion features={domAnimation} strict>
+      <div className="portfolio-page">
+        <AmbientDots />
+        <ScrollWave />
+        <PortfolioNav />
+        <main>
+          <Hero />
+          <About />
+          <Skills />
+          <Projects />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </LazyMotion>
   );
 }
