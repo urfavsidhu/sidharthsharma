@@ -85,6 +85,7 @@ const skillGroups: { title: string; skills: { name: string; Icon: LucideIcon }[]
       { name: "Node.js", Icon: Server },
       { name: "Express", Icon: Network },
       { name: "MongoDB", Icon: Database },
+      { name: "Firebase", Icon: Database },
       { name: "Supabase", Icon: Database },
     ],
   },
@@ -95,7 +96,8 @@ const skillGroups: { title: string; skills: { name: string; Icon: LucideIcon }[]
       { name: "GitHub", Icon: Github },
       { name: "VS Code", Icon: Terminal },
       { name: "Vercel", Icon: Cloud },
-      { name: "Figma basics", Icon: Palette },
+      { name: "Cloudflare", Icon: Cloud },
+      { name: "Figma", Icon: Palette },
     ],
   },
 ];
@@ -758,7 +760,7 @@ function Contact() {
               <span><small>EMAIL</small><strong>bcasidharth@gmail.com</strong></span>
               <ArrowUpRight aria-hidden="true" />
             </a>
-            <a className="contact-detail" href="tel:+917880992379">
+            <a className="contact-detail" href="tel:+918707420785">
               <span className="contact-detail-icon"><Phone aria-hidden="true" /></span>
               <span><small>PHONE</small><strong>+91 78809 92379</strong></span>
               <ArrowUpRight aria-hidden="true" />
