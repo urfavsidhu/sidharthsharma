@@ -128,7 +128,7 @@ const projects: Project[] = [
   },
   {
     name: "GestureFlow",
-    description: "GestureFlow is a computer vision-powered application that enables users to control their computers through real-time hand gestures, transforming everyday interactions into an intuitive, touch-free experience without relying on a traditional mouse or keyboard.",
+    description: "GestureFlow is a computer vision-based application that enables users to control their computers using hand gestures. It leverages real-time hand tracking and gesture recognition to deliver an intuitive, touchless, and interactive computing experience.",
     technologies: ["Gesture Recognition", "Hand Tracking", "Computer Vision"],
     githubUrl: "https://github.com/urfavsidhu/GestureFlow",
     image: "/gestureflow-project.png",
