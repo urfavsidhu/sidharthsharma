@@ -34,7 +34,7 @@ const structuredData = {
       knowsAbout: ["React", "Node.js", "Express", "MongoDB", "Supabase", "Tailwind CSS"],
       sameAs: [
         "https://github.com/urfavsidhu",
-        "https://www.linkedin.com/in/sidharth-sharma-043257433",
+        "linkedin.com/in/sidharth-sharma-7703a4365",
         "https://www.youtube.com/@ExploitMetrix",
         "https://x.com/Sidhart46362858",
         "https://instagram.com/urfav_sidhuu",
