@@ -138,10 +138,11 @@ const projects: Project[] = [
   },
   {
     name: "DailyHabits",
-    description: "A focused habit tracker for building daily routines, keeping streaks, and seeing progress add up.",
+    description: "DailyHabits is a modern habit-tracking web application designed to help users build consistent routines, maintain daily streaks, and visualize their progress. Its intuitive interface makes tracking habits and staying organized simple and engaging.",
     technologies: ["React", "TanStack Start", "Supabase"],
     liveUrl: "https://example.com/dailyhabits",
     githubUrl: "https://github.com/urfavsidhu",
+    image: "/dailyhabits-project.png",
     visual: "habits",
     Icon: Check,
   },
