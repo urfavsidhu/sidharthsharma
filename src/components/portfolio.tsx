@@ -23,6 +23,7 @@ import {
   FileCheck2,
   GitBranch,
   Github,
+  Hand,
   GraduationCap,
   Instagram,
   Linkedin,
@@ -102,13 +103,13 @@ const skillGroups: { title: string; skills: { name: string; Icon: LucideIcon }[]
   },
 ];
 
-type ProjectVisual = "habits" | "zoo" | "services" | "certificate" | "workdone";
+type ProjectVisual = "habits" | "zoo" | "services" | "certificate" | "workdone" | "gesture";
 
 type Project = {
   name: string;
   description: string;
   technologies: string[];
-  liveUrl: string;
+  liveUrl?: string;
   githubUrl: string;
   visual: ProjectVisual;
   Icon: LucideIcon;
@@ -123,6 +124,14 @@ const projects: Project[] = [
     githubUrl: "https://github.com/urfavsidhu",
     visual: "workdone",
     Icon: Zap,
+  },
+  {
+    name: "GestureFlow",
+    description: "A gesture-based interaction project exploring more intuitive, hands-free ways to control digital experiences.",
+    technologies: ["Gesture Recognition", "Hand Tracking", "Computer Vision"],
+    githubUrl: "https://github.com/urfavsidhu/GestureFlow",
+    visual: "gesture",
+    Icon: Hand,
   },
   {
     name: "DailyHabits",
@@ -685,6 +694,16 @@ function ProjectArtwork({ project }: { project: Project }) {
             <div className="workdone-button"><Zap aria-hidden="true" /> One Click</div>
           </div>
         )}
+        {project.visual === "gesture" && (
+          <div className="gesture-preview">
+            <span className="gesture-orbit gesture-orbit--outer" />
+            <span className="gesture-orbit gesture-orbit--inner" />
+            <span className="gesture-center"><Hand aria-hidden="true" /></span>
+            <span className="gesture-signal gesture-signal--one" />
+            <span className="gesture-signal gesture-signal--two" />
+            <span className="gesture-signal gesture-signal--three" />
+          </div>
+        )}
         {project.visual === "certificate" && (
           <div className="certificate-preview">
             <div className="certificate-lines"><span /><span /><span /></div>
@@ -708,9 +727,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {project.technologies.map((technology) => <span className="tech-tag" key={technology}>{technology}</span>)}
           </div>
           <div className="project-actions">
-            <Button asChild className="project-link project-link-primary">
+            {project.liveUrl && <Button asChild className="project-link project-link-primary">
               <a href={project.liveUrl} target="_blank" rel="noreferrer">Live Demo <ArrowUpRight aria-hidden="true" /></a>
-            </Button>
+            </Button>}
             <Button asChild variant="outline" className="project-link">
               <a href={project.githubUrl} target="_blank" rel="noreferrer"><Github aria-hidden="true" /> GitHub</a>
             </Button>
