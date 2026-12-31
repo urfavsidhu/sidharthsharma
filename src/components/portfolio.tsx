@@ -111,6 +111,7 @@ type Project = {
   technologies: string[];
   liveUrl?: string;
   githubUrl: string;
+  image?: string;
   visual: ProjectVisual;
   Icon: LucideIcon;
 };
@@ -127,9 +128,10 @@ const projects: Project[] = [
   },
   {
     name: "GestureFlow",
-    description: "A gesture-based interaction project exploring more intuitive, hands-free ways to control digital experiences.",
+    description: "GestureFlow is a computer vision-powered application that enables users to control their computers through real-time hand gestures, transforming everyday interactions into an intuitive, touch-free experience without relying on a traditional mouse or keyboard.",
     technologies: ["Gesture Recognition", "Hand Tracking", "Computer Vision"],
     githubUrl: "https://github.com/urfavsidhu/GestureFlow",
+    image: "/gestureflow-project.png",
     visual: "gesture",
     Icon: Hand,
   },
@@ -660,6 +662,9 @@ function ProjectArtwork({ project }: { project: Project }) {
 
   return (
     <div className={`project-art project-art--${project.visual}`} aria-hidden="true">
+      {project.image ? (
+        <img className="project-art-image" src={project.image} alt="" loading="lazy" />
+      ) : (
       <div className="project-art-window">
         <div className="project-art-topline">
           <span className="project-art-mark"><Icon /></span>
@@ -711,6 +716,7 @@ function ProjectArtwork({ project }: { project: Project }) {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

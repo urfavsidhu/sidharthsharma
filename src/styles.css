@@ -837,7 +837,17 @@
 }
 
 .project-art--gesture {
+  min-height: 0;
+  padding: 0;
   background: radial-gradient(circle at center, color-mix(in oklab, var(--primary) 22%, var(--surface-soft)), var(--surface-raised));
+}
+
+.project-art-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1672 / 942;
+  object-fit: cover;
 }
 
 .project-art-window {
