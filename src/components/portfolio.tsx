@@ -119,10 +119,11 @@ type Project = {
 const projects: Project[] = [
   {
     name: "OCWorkDone",
-    description: "A one-click work-done web app that automates repetitive tasks, like turning a photo into a ready-to-print passport sheet, without juggling multiple tools.",
+    description: "OCWorkDone is a web-based productivity toolbox designed to automate repetitive tasks. It simplifies passport photo creation by combining automatic cropping, background removal, and print-ready A4 sheet generation into a seamless, one-click workflow.",
     technologies: ["React", "Automation", "Vercel"],
     liveUrl: "https://ocworkdone.vercel.app",
     githubUrl: "https://github.com/urfavsidhu",
+    image: "/ocworkdone-project.png",
     visual: "workdone",
     Icon: Zap,
   },
