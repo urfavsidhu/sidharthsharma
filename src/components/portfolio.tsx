@@ -148,10 +148,11 @@ const projects: Project[] = [
   },
   {
     name: "Smart Zoo Navigator",
-    description: "A visitor guide to Kanpur Zoological Park, pairing animal information with a simple park map.",
-    technologies: ["React", "Supabase"],
+    description: "Smart Zoo Navigator is a web-based visitor guide designed for Kanpur Zoological Park. It combines an interactive park map, animal information, and habitat details to help visitors explore the zoo, discover wildlife, and navigate the park more efficiently.",
+    technologies: ["React", "Supabase", "Interactive Maps", "Digital Navigation", "Web Application"],
     liveUrl: "https://example.com/smart-zoo-navigator",
     githubUrl: "https://github.com/urfavsidhu",
+    image: "/smart-zoo-navigator-project.png",
     visual: "zoo",
     Icon: MapPin,
   },
